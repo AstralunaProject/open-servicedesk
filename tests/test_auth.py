@@ -1,6 +1,7 @@
 from app.extensions import db
 from app.models import Category, Group, User
 from app.settings import set_setting
+from app.setup_code import pending_setup_code, setup_code
 
 from .conftest import PASSWORD, login
 
@@ -16,6 +17,7 @@ def test_first_access_redirects_to_setup_and_creates_admin(tmp_path):
     response = client.post(
         "/configuracao-inicial",
         data={
+            "setup_code": setup_code("x").lower().replace("-", " "),
             "company_name": "Padaria Central",
             "name": "Dona Maria",
             "email": "maria@padaria.com",
@@ -30,6 +32,37 @@ def test_first_access_redirects_to_setup_and_creates_admin(tmp_path):
         assert db.session.scalar(db.select(db.func.count(Group.id))) > 0
         assert db.session.scalar(db.select(db.func.count(Category.id))) > 0
     assert client.get("/configuracao-inicial").status_code == 302
+
+
+def test_setup_requires_the_code_from_the_server(tmp_path):
+    from app import create_app
+
+    app = create_app(
+        {"TESTING": True, "WTF_CSRF_ENABLED": False, "DATA_DIR": str(tmp_path), "SECRET_KEY": "x"}
+    )
+    client = app.test_client()
+    data = {"name": "Intruso", "email": "x@rede.local", "password": "12345678", "confirm": "12345678"}
+    for code in ("", "0000-0000-0000", setup_code("outra chave")):
+        response = client.post("/configuracao-inicial", data={**data, "setup_code": code})
+        assert response.status_code == 403
+    assert pending_setup_code(app) == setup_code("x")
+    with app.app_context():
+        assert db.session.scalar(db.select(db.func.count(User.id))) == 0
+
+
+def test_setup_code_command(tmp_path):
+    from app import create_app
+
+    app = create_app(
+        {"TESTING": True, "WTF_CSRF_ENABLED": False, "DATA_DIR": str(tmp_path), "SECRET_KEY": "x"}
+    )
+    runner = app.test_cli_runner()
+    assert runner.invoke(args=["codigo-configuracao"]).output.strip() == setup_code("x")
+    with app.app_context():
+        db.session.add(User(name="A", email="a@b.c", role="admin"))
+        db.session.commit()
+    assert pending_setup_code(app) is None
+    assert "já foi feita" in runner.invoke(args=["codigo-configuracao"]).output
 
 
 def test_login_rejects_wrong_password(app, requester):

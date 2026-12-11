@@ -5,6 +5,7 @@ import click
 from .constants import ROLE_ADMIN, ROLES
 from .extensions import db
 from .models import User
+from .setup_code import pending_setup_code
 
 
 def _prompt_password() -> str:
@@ -41,6 +42,12 @@ def register_cli(app) -> None:
         db.session.add(user)
         db.session.commit()
         click.echo(f"Usuário {email} criado como {ROLES[perfil]}.")
+
+    @app.cli.command("codigo-configuracao")
+    def show_setup_code():
+        """Mostra o código pedido na tela de configuração inicial."""
+        code = pending_setup_code(app)
+        click.echo(code or "A configuração inicial já foi feita.")
 
     @app.cli.command("redefinir-senha")
     @click.argument("email")

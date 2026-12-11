@@ -49,6 +49,8 @@ Think of it as a lean "ServiceNow": everything a team of 1 to 20 technicians nee
 
 Pick one of the options below. In all of them, the first time you open the system you create the administrator account, and it comes preloaded with sample groups and categories.
 
+The first-run setup page asks for a code that only shows up on the server: it is printed in the terminal when the system starts (with Docker, `docker compose logs chamados`; on Linux, `journalctl -u open-servicedesk`) and also by `flask --app wsgi codigo-configuracao`. That way nobody on the network becomes administrator by opening the page before you do.
+
 ### Option 1 — Docker (recommended)
 
 Requires [Docker](https://docs.docker.com/get-docker/) with the Compose plugin.
@@ -154,6 +156,7 @@ On startup the system upgrades the database by itself and logs each step it appl
 ## Useful commands
 
 ```bash
+flask --app wsgi codigo-configuracao      # print the first-run setup code
 flask --app wsgi criar-usuario            # create a user (default: administrator)
 flask --app wsgi redefinir-senha EMAIL    # reset someone's password
 flask --app wsgi backup                   # create a .zip backup

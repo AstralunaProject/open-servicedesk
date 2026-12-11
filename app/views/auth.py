@@ -12,6 +12,7 @@ from ..constants import ROLE_ADMIN, ROLE_USER
 from ..extensions import db
 from ..models import User, utcnow
 from ..settings import get_bool, get_setting, set_setting
+from ..setup_code import check_setup_code
 
 bp = Blueprint("auth", __name__)
 log = logging.getLogger(__name__)
@@ -112,6 +113,13 @@ def setup():
         return redirect(url_for("main.index"))
     form = request.form
     if request.method == "POST":
+        if not check_setup_code(current_app.config["SECRET_KEY"], form.get("setup_code", "")):
+            flash(
+                "Código de configuração inválido. Ele aparece no terminal ao iniciar o sistema e no "
+                "comando flask --app wsgi codigo-configuracao.",
+                "error",
+            )
+            return render_template("auth/setup.html", form=form), 403
         name = form.get("name", "").strip()
         email = form.get("email", "").strip().lower()
         company = form.get("company_name", "").strip()

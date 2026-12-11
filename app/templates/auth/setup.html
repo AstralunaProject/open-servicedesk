@@ -6,6 +6,11 @@
 <p class="muted">Crie a conta do administrador. Grupos de atendimento e categorias padrão serão criados automaticamente — você pode alterá-los depois.</p>
 <form method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="setup_code">Código de configuração</label>
+    <input id="setup_code" name="setup_code" required autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" aria-describedby="setup_code_help">
+    <p class="muted" id="setup_code_help">Aparece no terminal quando o sistema inicia (no Docker: <code>docker compose logs chamados</code>). Também pode ser visto no servidor com <code>flask --app wsgi codigo-configuracao</code>.</p>
+  </div>
   <div class="field"><label for="company_name">Nome da empresa</label><input id="company_name" name="company_name" value="{{ form.get('company_name', '') }}" placeholder="Ex.: Padaria Pão Quente Ltda"></div>
   <div class="grid grid-2">
     <div class="field"><label for="name">Seu nome</label><input id="name" name="name" value="{{ form.get('name', '') }}" required></div>

@@ -47,6 +47,8 @@ Pense em um "ServiceNow" enxuto: tudo o que uma equipe de 1 a 20 técnicos usa n
 
 Escolha uma das opções. Em todas, ao abrir o sistema pela primeira vez você cria a conta de administrador e o sistema já vem com grupos e categorias de exemplo.
 
+A tela de configuração inicial pede um código que só aparece no servidor: ele é impresso no terminal quando o sistema inicia (no Docker, `docker compose logs chamados`; no Linux, `journalctl -u open-servicedesk`) e também sai com `flask --app wsgi codigo-configuracao`. Assim, ninguém na rede vira administrador abrindo a página antes de você.
+
 ### Opção 1 — Docker (recomendado)
 
 Requer [Docker](https://docs.docker.com/get-docker/) com o plugin Compose.
@@ -152,6 +154,7 @@ Ao iniciar, o sistema atualiza o banco sozinho e registra no log cada passo apli
 ## Comandos úteis
 
 ```bash
+flask --app wsgi codigo-configuracao      # mostra o código da configuração inicial
 flask --app wsgi criar-usuario            # cria um usuário (padrão: administrador)
 flask --app wsgi redefinir-senha EMAIL    # redefine a senha de alguém
 flask --app wsgi backup                   # gera backup .zip
