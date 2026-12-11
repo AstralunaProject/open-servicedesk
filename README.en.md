@@ -1,5 +1,7 @@
 # Open Servicedesk
 
+[![CI](https://github.com/AstralunaProject/open-servicedesk/actions/workflows/ci.yml/badge.svg)](https://github.com/AstralunaProject/open-servicedesk/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg) ![Docker Compose](https://img.shields.io/badge/docker-compose-2496ED.svg)
+
 **English** · [Português](README.md)
 
 Self-hosted IT service desk for small businesses: ticket submission and handling, SLAs, a knowledge base and an asset inventory. Runs on your own server (or any PC on the network), with no subscription and no data leaving your premises.
@@ -62,6 +64,8 @@ docker compose up -d
 ```
 
 Open `http://SERVER-IP:8080`. Data is stored in the `chamados-dados` volume.
+
+To explore the system with sample tickets, run `docker compose exec chamados flask --app wsgi dados-demo` after the first-run setup. It creates fictional technicians and users at `@demo.local` and prints their password.
 
 Set `BASE_URL` in `docker-compose.yml` to the address your users will use (it is the link sent in e-mails).
 

@@ -1,5 +1,7 @@
 # Open Servicedesk
 
+[![CI](https://github.com/AstralunaProject/open-servicedesk/actions/workflows/ci.yml/badge.svg)](https://github.com/AstralunaProject/open-servicedesk/actions/workflows/ci.yml) [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg) ![Docker Compose](https://img.shields.io/badge/docker-compose-2496ED.svg)
+
 [English](README.en.md) · **Português**
 
 Central de serviços de T.I para pequenas empresas: abertura e atendimento de chamados, SLA, base de conhecimento e inventário de equipamentos. Roda no seu próprio servidor (ou em qualquer PC da rede), sem mensalidade e sem enviar dados para fora.
@@ -60,6 +62,8 @@ docker compose up -d
 ```
 
 Acesse `http://IP-DO-SERVIDOR:8080`. Os dados ficam no volume `chamados-dados`.
+
+Para conhecer o sistema com chamados de exemplo, depois da configuração inicial rode `docker compose exec chamados flask --app wsgi dados-demo`. Ele cria técnicos e usuários fictícios em `@demo.local` e mostra a senha deles.
 
 Ajuste `BASE_URL` em `docker-compose.yml` para o endereço que os usuários vão usar (é o link enviado nos e-mails).
 
