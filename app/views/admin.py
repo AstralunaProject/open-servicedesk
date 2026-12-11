@@ -1,3 +1,4 @@
+import contextlib
 import imaplib
 import os
 import smtplib
@@ -6,7 +7,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, send_file, url_for
 from flask_login import current_user
 
-from .. import notifications
+from .. import imap_client, notifications
 from ..backup import create_backup, sqlite_path
 from ..constants import PRIORITIES, ROLE_ADMIN, ROLES
 from ..extensions import db
@@ -346,16 +347,14 @@ def test_imap():
     if not host:
         flash("Configure o servidor IMAP primeiro.", "error")
         return redirect(url_for("admin.settings", _anchor="imap"))
-    port = get_int("imap_port", 993)
     try:
-        conn = (
-            imaplib.IMAP4_SSL(host, port, timeout=15)
-            if port == 993
-            else imaplib.IMAP4(host, port, timeout=15)
-        )
-        conn.login(get_setting("imap_user"), get_setting("imap_password"))
-        status, _ = conn.select(get_setting("imap_folder") or "INBOX", readonly=True)
-        conn.logout()
+        conn = imap_client.connect(host, get_int("imap_port", 993), timeout=15)
+        try:
+            conn.login(get_setting("imap_user"), get_setting("imap_password"))
+            status, _ = conn.select(get_setting("imap_folder") or "INBOX", readonly=True)
+        finally:
+            with contextlib.suppress(imaplib.IMAP4.error, OSError):
+                conn.logout()
         if status != "OK":
             raise RuntimeError("pasta não encontrada")
     except (imaplib.IMAP4.error, OSError, RuntimeError) as exc:

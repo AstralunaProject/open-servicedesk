@@ -117,6 +117,8 @@ O essencial é feito pela própria interface, em **Administração → Configura
 - **Microsoft 365:** SMTP `smtp.office365.com`, porta 587, STARTTLS · IMAP `outlook.office365.com`, porta 993. A caixa precisa ter SMTP AUTH habilitado.
 - **Google Workspace / Gmail:** SMTP `smtp.gmail.com`, porta 587 · IMAP `imap.gmail.com`, porta 993. Use uma *senha de app*.
 
+A caixa IMAP é sempre lida com TLS e certificado verificado: a porta 993 usa SSL direto e qualquer outra porta exige STARTTLS, sem o qual a conexão é recusada antes de enviar a senha. Se o servidor usa certificado próprio, instale a CA no sistema ou aponte `SSL_CERT_FILE` para ela.
+
 Use os botões **Enviar e-mail de teste** e **Testar conexão** para validar.
 
 ### HTTPS

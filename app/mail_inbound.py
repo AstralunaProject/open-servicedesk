@@ -17,7 +17,7 @@ from email.utils import parseaddr
 
 from werkzeug.datastructures import FileStorage
 
-from . import services
+from . import imap_client, services
 from .constants import ROLE_USER, STATUS_CANCELLED, STATUS_CLOSED
 from .extensions import db
 from .models import Ticket, User
@@ -149,12 +149,9 @@ def poll_mailbox() -> int:
     host = get_setting("imap_host").strip()
     if not get_bool("imap_enabled") or not host:
         return 0
-    port = get_int("imap_port", 993)
-    conn = imaplib.IMAP4_SSL(host, port) if port == 993 else imaplib.IMAP4(host, port)
+    conn = imap_client.connect(host, get_int("imap_port", 993), timeout=60)
     processed = 0
     try:
-        if port != 993:
-            conn.starttls()
         conn.login(get_setting("imap_user"), get_setting("imap_password"))
         conn.select(get_setting("imap_folder") or "INBOX")
         status, data = conn.search(None, "UNSEEN")

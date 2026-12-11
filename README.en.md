@@ -119,6 +119,8 @@ Most settings are managed in the web interface, under **Administração → Conf
 - **Microsoft 365:** SMTP `smtp.office365.com`, port 587, STARTTLS · IMAP `outlook.office365.com`, port 993. The mailbox must have SMTP AUTH enabled.
 - **Google Workspace / Gmail:** SMTP `smtp.gmail.com`, port 587 · IMAP `imap.gmail.com`, port 993. Use an *app password*.
 
+The IMAP mailbox is always read over TLS with a verified certificate: port 993 uses implicit SSL and any other port requires STARTTLS, otherwise the connection is refused before the password is sent. If the server uses a private certificate, install its CA on the system or point `SSL_CERT_FILE` to it.
+
 Use the **Enviar e-mail de teste** (send test e-mail) and **Testar conexão** (test connection) buttons to validate.
 
 ### HTTPS
